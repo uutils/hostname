@@ -41,7 +41,7 @@ tempfile = "3.10.1"
 textwrap = { version = "0.16.1", features = ["terminal_size"] }
 uucore = "0.13.0"
 uutests = "0.13.0"
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
   "Win32_Globalization",
   "Win32_Networking_WinSock",
   "Win32_NetworkManagement_IpHelper",
