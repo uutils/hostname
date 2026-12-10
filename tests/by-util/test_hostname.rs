@@ -50,10 +50,19 @@ mod unix {
         assert!(out == "\n" || out.ends_with(" \n"), "{out:?}");
     }
 
+    // Only the parsing is checked: running it would set the host name when the
+    // rule is broken and the tests run as root.
     #[test]
     fn test_display_option_with_a_name_is_rejected() {
-        let output = run(&["-s", "name"]);
-        assert_eq!(output.status.code(), Some(1));
+        for args in [["hostname", "-s", "name"], ["hostname", "name", "-s"]] {
+            assert!(hostname::uu_app().try_get_matches_from(args).is_err());
+        }
+    }
+
+    #[test]
+    fn test_all_fqdns_end_with_a_space() {
+        let out = output_of(&["-A"]);
+        assert!(out == "\n" || out.ends_with(" \n"), "{out:?}");
     }
 
     #[test]
