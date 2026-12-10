@@ -9,3 +9,61 @@ use uutests::new_ucmd;
 fn test_invalid_arg() {
     new_ucmd!().arg("--definitely-invalid").fails().code_is(1);
 }
+
+#[cfg(unix)]
+mod unix {
+    use std::process::Command;
+
+    // The binary is run directly: the test helper adds the name of the utility
+    // as a first operand, which would be taken for a host name to set.
+    fn run(args: &[&str]) -> std::process::Output {
+        Command::new(crate::TESTS_BINARY)
+            .args(args)
+            .output()
+            .unwrap()
+    }
+
+    fn output_of(args: &[&str]) -> String {
+        let output = run(args);
+        assert!(output.status.success(), "{args:?}: {output:?}");
+        String::from_utf8(output.stdout).unwrap()
+    }
+
+    #[test]
+    fn test_last_display_option_wins() {
+        // the earlier options are ignored, even those that would need name resolution
+        assert_eq!(output_of(&["-f", "-s"]), output_of(&["-s"]));
+        assert_eq!(output_of(&["-d", "-f", "-s"]), output_of(&["-s"]));
+        assert_eq!(output_of(&["-fs"]), output_of(&["-s"]));
+        assert_eq!(output_of(&["-s", "-s"]), output_of(&["-s"]));
+    }
+
+    #[test]
+    fn test_boot_without_a_name_displays() {
+        assert_eq!(output_of(&["-b"]), output_of(&[]));
+        assert_eq!(output_of(&["-b", "-s"]), output_of(&["-s"]));
+    }
+
+    #[test]
+    fn test_all_ip_addresses_end_with_a_space() {
+        let out = output_of(&["-I"]);
+        assert!(out == "\n" || out.ends_with(" \n"), "{out:?}");
+    }
+
+    #[test]
+    fn test_display_option_with_a_name_is_rejected() {
+        let output = run(&["-s", "name"]);
+        assert_eq!(output.status.code(), Some(1));
+    }
+
+    #[test]
+    fn test_missing_nis_domain_message() {
+        let output = run(&["-y"]);
+        if !output.status.success() {
+            assert_eq!(
+                String::from_utf8_lossy(&output.stderr),
+                "hostname: Local domain name not set\n"
+            );
+        }
+    }
+}
