@@ -123,17 +123,15 @@ fn filter_map_interface_addresses(
 
 impl PrintHostName for AllFqdnHostName {
     fn print_host_name(&self, out: &mut dyn std::io::Write) -> UResult<()> {
-        let mut separator: &[u8] = &[];
-
         InterfaceAddresses::new()?
             .iter()
             .filter_map(filter_map_interface_addresses)
             // Skip addresses whose translation fails.
             .filter_map(|(addr, size)| get_name_info(addr.as_ptr(), size, NI_NAMEREQD).ok())
             .try_for_each(|name| {
-                out.write_all(separator)?;
-                separator = b" ";
-                out.write_all(name.as_bytes())
+                // every name is followed by a space, the last one included
+                out.write_all(name.as_bytes())?;
+                out.write_all(b" ")
             })?;
 
         out.write_all(b"\n").map_err(From::from)
@@ -162,17 +160,15 @@ impl PrintHostName for AllIpAddressesHostName {
         const NONAME: HostNameError =
             HostNameError::GetNameOrAddrInfo(GetNameOrAddrInfoError(libc::EAI_NONAME));
 
-        let mut separator: &[u8] = &[];
-
         InterfaceAddresses::new()?
             .iter()
             .filter_map(filter_map_interface_addresses)
             .map(|(addr, addr_size)| get_name_info(addr.as_ptr(), addr_size, NI_NUMERICHOST))
             .filter(|result| *result != Err(NONAME))
             .try_for_each(|name| -> UResult<()> {
-                out.write_all(separator)?;
-                separator = b" ";
-                out.write_all(name?.as_bytes()).map_err(From::from)
+                // every address is followed by a space, the last one included
+                out.write_all(name?.as_bytes())?;
+                out.write_all(b" ").map_err(From::from)
             })?;
 
         out.write_all(b"\n").map_err(From::from)
