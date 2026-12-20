@@ -22,7 +22,7 @@ impl fmt::Display for HostNameError {
         match self {
             Self::InvalidHostName => write!(f, "the specified hostname is invalid"),
             Self::HostNameTooLong => write!(f, "name too long"),
-            Self::NoLocalDomainName => write!(f, "local domain name not set"),
+            Self::NoLocalDomainName => write!(f, "Local domain name not set"),
             Self::SetHostNameDenied => write!(f, "you must be root to change the host name"),
             #[cfg(not(target_family = "windows"))]
             Self::GetNameOrAddrInfo(r) => write!(f, "{r}"),

@@ -32,6 +32,17 @@ pub mod options {
     pub static YP: &str = "yp";
 }
 
+const DISPLAY_OPTIONS: [&str; 8] = [
+    options::ALIAS,
+    options::DOMAIN,
+    options::FQDN,
+    options::ALL_FQDNS,
+    options::IP_ADDRESS,
+    options::ALL_IP_ADDRESSES,
+    options::SHORT,
+    options::NIS,
+];
+
 #[uucore::main]
 pub fn uumain(args: impl uucore::Args) -> UResult<()> {
     let args = uu_app().try_get_matches_from(args)?;
@@ -88,6 +99,7 @@ hostname {-V|--version}";
         .infer_long_args(true)
         .arg(
             Arg::new(options::ALIAS)
+                .overrides_with_all(DISPLAY_OPTIONS)
                 .short('a')
                 .long(options::ALIAS)
                 .action(ArgAction::SetTrue)
@@ -95,6 +107,7 @@ hostname {-V|--version}";
         )
         .arg(
             Arg::new(options::DOMAIN)
+                .overrides_with_all(DISPLAY_OPTIONS)
                 .short('d')
                 .long(options::DOMAIN)
                 .action(ArgAction::SetTrue)
@@ -102,6 +115,7 @@ hostname {-V|--version}";
         )
         .arg(
             Arg::new(options::FQDN)
+                .overrides_with_all(DISPLAY_OPTIONS)
                 .short('f')
                 .long(options::FQDN)
                 .visible_alias(options::LONG)
@@ -110,6 +124,7 @@ hostname {-V|--version}";
         )
         .arg(
             Arg::new(options::ALL_FQDNS)
+                .overrides_with_all(DISPLAY_OPTIONS)
                 .short('A')
                 .long(options::ALL_FQDNS)
                 .action(ArgAction::SetTrue)
@@ -117,6 +132,7 @@ hostname {-V|--version}";
         )
         .arg(
             Arg::new(options::IP_ADDRESS)
+                .overrides_with_all(DISPLAY_OPTIONS)
                 .short('i')
                 .long(options::IP_ADDRESS)
                 .action(ArgAction::SetTrue)
@@ -124,6 +140,7 @@ hostname {-V|--version}";
         )
         .arg(
             Arg::new(options::ALL_IP_ADDRESSES)
+                .overrides_with_all(DISPLAY_OPTIONS)
                 .short('I')
                 .long(options::ALL_IP_ADDRESSES)
                 .action(ArgAction::SetTrue)
@@ -131,6 +148,7 @@ hostname {-V|--version}";
         )
         .arg(
             Arg::new(options::SHORT)
+                .overrides_with_all(DISPLAY_OPTIONS)
                 .short('s')
                 .long(options::SHORT)
                 .action(ArgAction::SetTrue)
@@ -138,6 +156,7 @@ hostname {-V|--version}";
         )
         .arg(
             Arg::new(options::NIS)
+                .overrides_with_all(DISPLAY_OPTIONS)
                 .short('y')
                 .long(options::YP)
                 .visible_alias(options::NIS)
@@ -178,12 +197,12 @@ hostname {-V|--version}";
                     options::SHORT,
                     options::NIS,
                 ])
-                .multiple(false)
+                .multiple(true)
                 .conflicts_with("set-group"),
         )
         .group(
             ArgGroup::new("set-group")
-                .args([options::BOOT, options::FILE, options::HOSTNAME])
+                .args([options::FILE, options::HOSTNAME])
                 .multiple(true)
                 .requires("source-group")
                 .conflicts_with("get-group"),
